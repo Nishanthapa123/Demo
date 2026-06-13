@@ -1,0 +1,14 @@
+{
+  "name": "ip-class-viewer",
+  "version": "1.0.0",
+  "description": "Web interface to display C program output for IP address classes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "body-parser": "^1.20.2"
+  }
+}

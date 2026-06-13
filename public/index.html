@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Address Class Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .class-btn {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .class-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .class-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .output-section {
+            display: none;
+        }
+
+        .output-section.active {
+            display: block;
+        }
+
+        .output-header {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .output-box {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .output-box::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .output-box::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .output-box::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .output-box::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .error {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #764ba2;
+        }
+
+        .info {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 IP Address Class Viewer</h1>
+            <p>View IP address ranges for different network classes</p>
+        </div>
+
+        <div class="content">
+            <div class="info">
+                <strong>ℹ️ How to use:</strong> Click on a class button below to generate and view all IP addresses for that network class.
+            </div>
+
+            <div class="controls">
+                <button class="class-btn" onclick="getIPClass('A')">Class A</button>
+                <button class="class-btn" onclick="getIPClass('B')">Class B</button>
+                <button class="class-btn" onclick="getIPClass('C')">Class C</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating IP addresses...</p>
+            </div>
+
+            <div class="output-section" id="outputSection">
+                <div class="output-header" id="outputHeader"></div>
+                <div class="output-box" id="outputBox"></div>
+                <button class="copy-btn" onclick="copyOutput()">📋 Copy Output</button>
+            </div>
+
+            <div class="error" id="error"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentOutput = '';
+
+        async function getIPClass(ipClass) {
+            const loading = document.getElementById('loading');
+            const outputSection = document.getElementById('outputSection');
+            const error = document.getElementById('error');
+
+            // Update active button
+            document.querySelectorAll('.class-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Show loading, hide error
+            loading.style.display = 'block';
+            outputSection.classList.remove('active');
+            error.classList.remove('active');
+
+            try {
+                const response = await fetch('/api/run', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ class: ipClass })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentOutput = data.output;
+                    document.getElementById('outputHeader').textContent = `✓ Class ${ipClass} IP Addresses`;
+                    document.getElementById('outputBox').textContent = currentOutput;
+                    outputSection.classList.add('active');
+                    error.classList.remove('active');
+                } else {
+                    error.textContent = '❌ Error: ' + (data.error || 'Unknown error');
+                    error.classList.add('active');
+                    outputSection.classList.remove('active');
+                }
+            } catch (err) {
+                error.textContent = '❌ Connection error: ' + err.message;
+                error.classList.add('active');
+                outputSection.classList.remove('active');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function copyOutput() {
+            navigator.clipboard.writeText(currentOutput).then(() => {
+                alert('Output copied to clipboard!');
+            }).catch(() => {
+                alert('Failed to copy output');
+            });
+        }
+    </script>
+</body>
+</html>
